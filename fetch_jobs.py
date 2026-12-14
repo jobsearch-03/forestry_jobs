@@ -13,6 +13,9 @@ JOBS_FILE = os.path.join(ROOT, "docs", "jobs.json")
 STATE_FILE = os.path.join(ROOT, "state.json")
 TODAY = dt.date.today().isoformat()
 UA = {"User-Agent": "job-alerts/1.0"}
+DOMAIN = re.compile(r"\b(?:" + "|".join(CFG["domain_words"]) + r")\b", re.I)
+ROLE = re.compile(r"\b(?:" + "|".join(CFG["role_words"]) + r")", re.I)
+EXCL = [w.lower() for w in CFG["exclude_title_words"]]
 
 
 def load(path, default):
@@ -35,7 +38,7 @@ def clean(s):
 def from_adzuna(country, what, app_id, app_key):
     r = requests.get(
         f"https://api.adzuna.com/v1/api/jobs/{country}/search/1",
-        params={"app_id": app_id, "app_key": app_key, "what": what,
+        params={"app_id": app_id, "app_key": app_key, "what_phrase": what,
                 "results_per_page": 30, "max_days_old": CFG["max_days_old"],
                 "sort_by": "date", "content-type": "application/json"},
         timeout=30)
@@ -50,6 +53,7 @@ def from_adzuna(country, what, app_id, app_key):
             "url": j.get("redirect_url", ""),
             "posted": (j.get("created") or "")[:10],
             "summary": clean(j.get("description"))[:240],
+            "text": clean(j.get("description"))[:1500],
             "source": "Adzuna",
         })
     return out
@@ -65,21 +69,33 @@ def from_rss(url):
             "id": "rs" + hashlib.md5(link.encode()).hexdigest(),
             "title": clean(it.findtext("title")), "company": "", "location": "",
             "url": link, "posted": (it.findtext("pubDate") or "")[:16],
-            "summary": clean(it.findtext("description"))[:240], "source": "RSS feed",
+            "summary": clean(it.findtext("description"))[:240], "text": clean(it.findtext("description"))[:1500], "source": "RSS feed",
         })
     return out
 
 
 def relevant(text):
-    t = text.lower()
-    return any(w in t for w in CFG.get("relevant_words", []))
+    return bool(DOMAIN.search(text) or ROLE.search(text))
+
+
+def is_relevant(j):
+    """Keep only forestry, wood and biomaterials roles; drop trades, sales and senior posts."""
+    title = j["title"]
+    if any(w in title.lower() for w in EXCL):
+        return False
+    if j.get("trusted") or DOMAIN.search(title):
+        return True
+    if not ROLE.search(title):
+        return False
+    hits = {m.group(0).lower() for m in DOMAIN.finditer(j.get("text") or j.get("summary", ""))}
+    return len(hits) >= CFG.get("min_text_hits", 2)
 
 
 def from_jsearch(query, key):
     """Google for Jobs via JSearch: LinkedIn, Indeed, Glassdoor and company sites."""
     r = requests.get("https://jsearch.p.rapidapi.com/search",
                      headers={"X-RapidAPI-Key": key, "X-RapidAPI-Host": "jsearch.p.rapidapi.com"},
-                     params={"query": query, "page": "1", "num_pages": "1", "date_posted": "3days"},
+                     params={"query": query, "page": "1", "num_pages": "1", "date_posted": "week"},
                      timeout=40)
     r.raise_for_status()
     out = []
@@ -90,6 +106,7 @@ def from_jsearch(query, key):
                     "url": j.get("job_apply_link") or "",
                     "posted": (j.get("job_posted_at_datetime_utc") or "")[:10],
                     "summary": clean(j.get("job_description"))[:240],
+                    "text": clean(j.get("job_description"))[:1500],
                     "source": j.get("job_publisher") or "Google Jobs"})
     return out
 
@@ -103,7 +120,7 @@ def from_jooble(kw, loc, key):
         out.append({"id": "jb" + hashlib.md5(link.encode()).hexdigest(), "title": clean(j.get("title")),
                     "company": clean(j.get("company")), "location": clean(j.get("location")),
                     "url": link, "posted": (j.get("updated") or "")[:10],
-                    "summary": clean(j.get("snippet"))[:240], "source": j.get("source") or "Jooble"})
+                    "summary": clean(j.get("snippet"))[:240], "text": clean(j.get("snippet")), "source": j.get("source") or "Jooble"})
     return out
 
 
@@ -121,7 +138,7 @@ def from_board(b):
     for i, title, loc, url, posted in rows:
         if relevant(title):
             out.append({"id": i, "title": clean(title), "company": b["name"], "location": loc, "url": url,
-                        "posted": posted, "summary": "", "source": b["name"]})
+                        "posted": posted, "summary": "", "source": b["name"], "trusted": True})
     return out
 
 
@@ -135,7 +152,7 @@ def from_page(p):
         if 8 < len(t) < 140 and relevant(t):
             url = urljoin(p["url"], href)
             out.append({"id": "pg" + hashlib.md5(url.encode()).hexdigest(), "title": t, "company": p.get("name", ""),
-                        "location": "", "url": url, "posted": "", "summary": "", "source": p.get("name", "Company site")})
+                        "location": "", "url": url, "posted": "", "summary": "", "source": p.get("name", "Company site"), "trusted": True})
     return out
 
 
@@ -255,21 +272,24 @@ def main():
     fetched, errors = fetch_all()
     for e in errors:
         print("WARN", e)
-    excl = [w.lower() for w in CFG["exclude_title_words"]]
     fresh, ids = [], set()
     for j in fetched:
-        if j["id"] in ids or any(w in j["title"].lower() for w in excl):
+        if j["id"] in ids or not is_relevant(j):
             continue
         ids.add(j["id"])
         j["category"] = category(j)
+        j["ok"] = True
         fresh.append(j)
+    print(f"Fetched {len(fetched)}, relevant {len(fresh)}")
     new = [j for j in fresh if j["id"] not in seen]
     for j in new:
         j["added"] = TODAY
     new_ids = {j["id"] for j in new}
     cutoff = (dt.date.today() - dt.timedelta(days=45)).isoformat()
-    old = [j for j in load(JOBS_FILE, {"jobs": []})["jobs"] if j["id"] not in new_ids]
+    old = [j for j in load(JOBS_FILE, {"jobs": []})["jobs"] if j["id"] not in new_ids and j.get("ok")]
     store = [j for j in new + old if j.get("added", TODAY) >= cutoff]
+    for j in store:
+        j.pop("text", None)
     save(JOBS_FILE, {"updated": TODAY, "jobs": store})
     changed = check_pages(state)
     if new or changed or CFG.get("send_empty"):

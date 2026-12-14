@@ -75,8 +75,9 @@ a:focus-visible,summary:focus-visible,.chip:focus-visible{outline:2px solid var(
 
 <section id="search">
 <h2>Search by keyword</h2>
-<p class="sub">Pick a keyword, then open a site. The search runs with it already filled in.</p>
+<p class="sub">Pick a keyword and a region, then open a site. The search is already filled in and sorted to recent roles where the site allows it.</p>
 <div class="chips" id="kw"></div>
+<div class="chips" id="loc"></div>
 <div id="links"></div>
 </section>
 
@@ -96,21 +97,24 @@ a:focus-visible,summary:focus-visible,.chip:focus-visible{outline:2px solid var(
 </nav>
 
 <script>
-var KW=["wood science","biocomposites","forest products","materials scientist","postdoc forestry"];
+var KW=["wood science","biocomposites","forest products","wood technology","forestry research","biomaterials","postdoc wood science"];
+var LOCS=["Anywhere","India"];
+function E(s){return encodeURIComponent(s)}
+function S(s){return s.replace(/\s+/g,"-")}
 var GROUPS=[
-{t:"Academic",d:"Postdocs and research posts",l:[
-["jobs.ac.uk",function(q){return "https://www.jobs.ac.uk/search/?keywords="+q}],
-["EURAXESS",function(q){return "https://euraxess.ec.europa.eu/jobs/search?keywords="+q}],
-["Academic Positions",function(q){return "https://academicpositions.com/find-jobs?keywords="+q}]]},
-{t:"Industry",d:"R&D, materials and wood products",l:[
-["LinkedIn Jobs",function(q){return "https://www.linkedin.com/jobs/search/?keywords="+q}],
-["Indeed",function(q){return "https://www.indeed.com/jobs?q="+q}],
-["Naukri",function(q){return "https://www.naukri.com/"+q.replace(/%20/g,"-")+"-jobs"}],
-["Google Jobs",function(q){return "https://www.google.com/search?q="+q+"%20jobs&ibp=htl;jobs"}],
-["Foundit",function(q){return "https://www.foundit.in/srp/results?query="+q}],
-["Glassdoor India",function(q){return "https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword="+q}],
-["Shine",function(q){return "https://www.shine.com/job-search/"+q.replace(/%20/g,"-")+"-jobs"}]]},
-{t:"Government",d:"Check each site's recruitment or careers page",l:[
+{t:"Industry and general",d:"Newest first where the site allows it. These open without logging in.",l:[
+["Google Jobs",function(q,L){return "https://www.google.com/search?q="+E(q+" jobs"+(L?" in "+L:""))+"&ibp=htl;jobs"}],
+["Indeed",function(q,L){return "https://"+(L?"in.indeed.com":"www.indeed.com")+"/jobs?q="+E(q)+(L?"&l="+E(L):"")+"&fromage=7&sort=date"}],
+["LinkedIn Jobs",function(q,L){return "https://www.linkedin.com/jobs/search/?keywords="+E(q)+(L?"&location="+E(L):"")+"&f_TPR=r604800&sortBy=DD"}]]},
+{t:"India portals",only:"India",d:"Recent listings from Indian job sites.",l:[
+["Naukri",function(q){return "https://www.naukri.com/"+S(q)+"-jobs?jobAge=7"}],
+["Foundit",function(q){return "https://www.foundit.in/srp/results?query="+E(q)}],
+["Shine",function(q){return "https://www.shine.com/job-search/"+S(q)+"-jobs"}]]},
+{t:"Academic",d:"Postdocs and research posts. No login needed.",l:[
+["jobs.ac.uk",function(q){return "https://www.jobs.ac.uk/search/?keywords="+E(q)}],
+["EURAXESS",function(q){return "https://euraxess.ec.europa.eu/jobs/search?keywords="+E(q)}],
+["Academic Positions",function(q){return "https://academicpositions.com/find-jobs?keywords="+E(q)}]]},
+{t:"Government and institutes",d:"Official sites. Open their Recruitment or Vacancies page.",l:[
 ["ICFRE",function(){return "https://icfre.gov.in"}],
 ["ASRB (ICAR)",function(){return "https://www.asrb.org.in"}],
 ["Kerala PSC",function(){return "https://www.keralapsc.gov.in"}],
@@ -136,13 +140,13 @@ var TOPICS=[
 ["Sustainability and standards","Life cycle assessment basics, certification, and testing standards relevant to the role's country."],
 ["Your own publications","Be ready to explain each paper's question, method, result and your contribution."]];
 function el(h){var d=document.createElement("div");d.innerHTML=h;return d.firstChild}
-var sel=0;
+var sel=0,loc=0;
+function chips(id,arr,cur,set){var c=document.getElementById(id);c.innerHTML="";arr.forEach(function(k,i){var b=document.createElement("button");b.className="chip";b.textContent=k;b.setAttribute("aria-pressed",i===cur);b.onclick=function(){set(i);renderSearch()};c.appendChild(b)})}
 function renderSearch(){
- var kw=document.getElementById("kw");kw.innerHTML="";
- KW.forEach(function(k,i){var b=document.createElement("button");b.className="chip";b.textContent=k;b.setAttribute("aria-pressed",i===sel);b.onclick=function(){sel=i;renderSearch()};kw.appendChild(b)});
- var q=encodeURIComponent(KW[sel]),out="";
- GROUPS.forEach(function(g){out+='<div class="group"><h3>'+g.t+'</h3><p>'+g.d+'</p>';
-  g.l.forEach(function(x){out+='<a href="'+x[1](q)+'" target="_blank" rel="noopener noreferrer"><span>'+x[0]+'</span><small>Open</small></a>'});out+='</div>'});
+ chips("kw",KW,sel,function(i){sel=i});chips("loc",LOCS,loc,function(i){loc=i});
+ var q=KW[sel],L=loc?LOCS[loc]:"",out="";
+ GROUPS.forEach(function(g){if(g.only&&g.only!==L)return;out+='<div class="group"><h3>'+g.t+'</h3><p>'+g.d+'</p>';
+  g.l.forEach(function(x){out+='<a href="'+x[1](q,L).replace(/&/g,"&amp;")+'" target="_blank" rel="noopener noreferrer"><span>'+x[0]+'</span><small>Open</small></a>'});out+='</div>'});
  document.getElementById("links").innerHTML=out;
 }
 function renderPrep(){
