@@ -1,0 +1,34 @@
+name: Daily job alerts
+on:
+  schedule:
+    - cron: "30 2 * * *"   # 08:00 India time
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python fetch_jobs.py
+        env:
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          JSEARCH_API_KEY: ${{ secrets.JSEARCH_API_KEY }}
+          JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+          PAGE_URL: ${{ vars.PAGE_URL }}
+      - name: Save results
+        run: |
+          git config user.name "job-alerts"
+          git config user.email "job-alerts@users.noreply.github.com"
+          git add docs/jobs.json state.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update jobs"
+          git push
