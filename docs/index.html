@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job desk: wood science</title>
+<meta name="claude:search" content="A phone-friendly job desk for a new PhD in wood science and biocomposites. It has one-tap searches across academic, industry and government job sites, plus interview prep questions and revision topics. Similar to a job board dashboard or career toolkit.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF0EA;--surface:#F8FAF6;--ink:#17302B;--mute:#4F625C;--green:#2F6B55;--ochre:#B7831F;--line:#CBD3C8;--chip:#DDE5DA;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1B18;--surface:#172622;--ink:#E4EEE8;--mute:#9DB1A9;--green:#6FBF9F;--ochre:#E0AE4A;--line:#2A3D37;--chip:#21342E;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1B18;--surface:#172622;--ink:#E4EEE8;--mute:#9DB1A9;--green:#6FBF9F;--ochre:#E0AE4A;--line:#2A3D37;--chip:#21342E;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;padding-bottom:84px}
+main{max-width:640px;margin:0 auto;padding:0 18px}
+header{position:relative;padding:28px 0 18px;overflow:hidden}
+header svg{position:absolute;right:-70px;top:-30px;width:260px;height:260px;opacity:.55;pointer-events:none}
+h1{font:700 30px/1.1 "Bricolage Grotesque",Figtree,sans-serif;margin:0 0 10px;max-width:12em;position:relative}
+header p{margin:0;color:var(--mute);max-width:26em;position:relative}
+h2{font:700 20px/1.2 "Bricolage Grotesque",Figtree,sans-serif;margin:26px 0 6px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:15px}
+section{display:none}section.on{display:block}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:9px 14px;border-radius:999px;font:500 14px Figtree,sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--bg)}
+.group{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden}
+.group h3{margin:0;padding:14px 16px 4px;font:700 16px "Bricolage Grotesque",Figtree,sans-serif;color:var(--green)}
+.group p{margin:0;padding:0 16px 8px;font-size:14px;color:var(--mute)}
+.group a{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;min-height:48px}
+.group a small{color:var(--mute);font-weight:400;font-size:13px}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:18px 16px;color:var(--mute);font-size:15px}
+.empty b{color:var(--ink)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:0 0 10px}
+summary{padding:14px 16px;font-weight:600;cursor:pointer;list-style:none;min-height:48px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--ochre);font-weight:600}
+details[open] summary::after{content:"\2212"}
+details div{padding:0 16px 14px;color:var(--mute);font-size:15px}
+details div p{margin:0 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 4px}
+.tags span{background:var(--chip);border-radius:8px;padding:6px 10px;font-size:14px;color:var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav a{flex:1;text-align:center;padding:14px 4px;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px;border-top:3px solid transparent}
+nav a.on{color:var(--green);border-top-color:var(--ochre)}
+a:focus-visible,summary:focus-visible,.chip:focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
+.job{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 10px;color:var(--ink);text-decoration:none}
+.job b{display:block;font-weight:600}
+.job span{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.job em{display:inline-block;margin-top:8px;font-style:normal;font-size:13px;background:var(--chip);border-radius:8px;padding:3px 9px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 200 200" aria-hidden="true" fill="none">
+<g stroke="var(--green)" stroke-width="1.4"><ellipse cx="110" cy="96" rx="92" ry="86"/><ellipse cx="108" cy="98" rx="78" ry="72"/><ellipse cx="106" cy="99" rx="64" ry="60"/><ellipse cx="105" cy="100" rx="50" ry="47"/></g>
+<g stroke="var(--ochre)" stroke-width="2"><ellipse cx="104" cy="101" rx="37" ry="35"/><ellipse cx="103" cy="102" rx="24" ry="22"/><ellipse cx="102" cy="102" rx="12" ry="11"/></g>
+<circle cx="102" cy="102" r="3" fill="var(--ochre)"/>
+</svg>
+<h1>Roles for a new wood-science PhD</h1>
+<p>Academic, industry and government openings, with interview prep for each kind of role.</p>
+</header>
+
+<section id="today">
+<h2>Today's openings</h2>
+<p class="sub">New entry-level and early-career roles, checked every morning.</p>
+<div id="feed"><div class="empty">Loading today’s roles…</div></div>
+<h2>Roles to look for</h2>
+<div class="tags" style="padding-top:6px">
+<span>Postdoctoral researcher</span><span>Research associate</span><span>Scientist, biocomposites</span><span>R&amp;D engineer, wood products</span><span>Materials scientist</span><span>Forest products technologist</span><span>Scientist B (forestry research)</span><span>Assistant professor</span>
+</div>
+</section>
+
+<section id="search">
+<h2>Search by keyword</h2>
+<p class="sub">Pick a keyword, then open a site. The search runs with it already filled in.</p>
+<div class="chips" id="kw"></div>
+<div id="links"></div>
+</section>
+
+<section id="prep">
+<h2>Interview prep</h2>
+<p class="sub">Tap a question to see how to approach it.</p>
+<div id="qs"></div>
+<h2>Topics to revise</h2>
+<div id="topics"></div>
+</section>
+</main>
+
+<nav>
+<a href="#today" data-t="today">Today</a>
+<a href="#search" data-t="search">Search</a>
+<a href="#prep" data-t="prep">Prep</a>
+</nav>
+
+<script>
+var KW=["wood science","biocomposites","forest products","materials scientist","postdoc forestry"];
+var GROUPS=[
+{t:"Academic",d:"Postdocs and research posts",l:[
+["jobs.ac.uk",function(q){return "https://www.jobs.ac.uk/search/?keywords="+q}],
+["EURAXESS",function(q){return "https://euraxess.ec.europa.eu/jobs/search?keywords="+q}],
+["Academic Positions",function(q){return "https://academicpositions.com/find-jobs?keywords="+q}]]},
+{t:"Industry",d:"R&D, materials and wood products",l:[
+["LinkedIn Jobs",function(q){return "https://www.linkedin.com/jobs/search/?keywords="+q}],
+["Indeed",function(q){return "https://www.indeed.com/jobs?q="+q}],
+["Naukri",function(q){return "https://www.naukri.com/"+q.replace(/%20/g,"-")+"-jobs"}],
+["Google Jobs",function(q){return "https://www.google.com/search?q="+q+"%20jobs&ibp=htl;jobs"}],
+["Foundit",function(q){return "https://www.foundit.in/srp/results?query="+q}],
+["Glassdoor India",function(q){return "https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword="+q}],
+["Shine",function(q){return "https://www.shine.com/job-search/"+q.replace(/%20/g,"-")+"-jobs"}]]},
+{t:"Government",d:"Check each site's recruitment or careers page",l:[
+["ICFRE",function(){return "https://icfre.gov.in"}],
+["ASRB (ICAR)",function(){return "https://www.asrb.org.in"}],
+["Kerala PSC",function(){return "https://www.keralapsc.gov.in"}],
+["National Career Service",function(){return "https://www.ncs.gov.in"}],
+["Kerala Forest Research Institute",function(){return "https://kfri.res.in"}],
+["Kerala Agricultural University",function(){return "https://kau.in"}]]}
+];
+var QS=[
+["Tell me about your PhD in two minutes","Cover the problem, your method, what you found and why it matters. Finish with one skill you built that fits this role. Practise it aloud until it fits in two minutes."],
+["Explain your research to someone outside your field","Start with the everyday problem: wood is renewable, but it needs to perform like engineered materials. Use one comparison, skip jargon, and end on the benefit."],
+["Describe an experiment that did not work","Pick a real one. Say what you expected, what went wrong, how you diagnosed it and what you changed. Interviewers listen for calm problem-solving."],
+["Why industry (or why academia)?","Link your answer to the role, not to leaving something behind. For industry, talk about scale-up, products and sustainability. For academia, talk about the research questions you want to own."],
+["How would your skills apply to our products?","Read the job post first. Match two or three of your methods (characterization, composite processing, wood drying) to the company's materials or problems."],
+["How do you work in a team?","Give one example of working with co-authors, technicians or other labs. Name your role, a disagreement or setback, and the outcome."],
+["For academic posts: what would you research next?","Prepare a one-paragraph plan: a question, a method, possible funding sources and one collaborator type. Keep it realistic for a first post."],
+["For government posts","Check the notification for the exam pattern and interview format. Revise forestry fundamentals, current forest policy and your own publications."]];
+var TOPICS=[
+["Wood anatomy and biology","Cell types, growth rings, softwood vs hardwood structure, identification features."],
+["Wood chemistry","Cellulose, hemicellulose, lignin, extractives, and how they affect properties and treatment."],
+["Wood drying","Moisture content, kiln schedules, common defects such as checking and warping."],
+["Biocomposites","Matrix and filler choices, adhesives, interfacial bonding, moisture effects, processing methods."],
+["Characterization methods","SEM, FTIR, XRD, TGA, mechanical testing. Know what each tells you and its limits."],
+["Sustainability and standards","Life cycle assessment basics, certification, and testing standards relevant to the role's country."],
+["Your own publications","Be ready to explain each paper's question, method, result and your contribution."]];
+function el(h){var d=document.createElement("div");d.innerHTML=h;return d.firstChild}
+var sel=0;
+function renderSearch(){
+ var kw=document.getElementById("kw");kw.innerHTML="";
+ KW.forEach(function(k,i){var b=document.createElement("button");b.className="chip";b.textContent=k;b.setAttribute("aria-pressed",i===sel);b.onclick=function(){sel=i;renderSearch()};kw.appendChild(b)});
+ var q=encodeURIComponent(KW[sel]),out="";
+ GROUPS.forEach(function(g){out+='<div class="group"><h3>'+g.t+'</h3><p>'+g.d+'</p>';
+  g.l.forEach(function(x){out+='<a href="'+x[1](q)+'" target="_blank" rel="noopener noreferrer"><span>'+x[0]+'</span><small>Open</small></a>'});out+='</div>'});
+ document.getElementById("links").innerHTML=out;
+}
+function renderPrep(){
+ document.getElementById("qs").innerHTML=QS.map(function(x){return '<details><summary>'+x[0]+'</summary><div><p>'+x[1]+'</p></div></details>'}).join("");
+ document.getElementById("topics").innerHTML=TOPICS.map(function(x){return '<details><summary>'+x[0]+'</summary><div><p>'+x[1]+'</p></div></details>'}).join("");
+}
+function route(){
+ var h=(location.hash||"#today").slice(1);if(["today","search","prep"].indexOf(h)<0)h="today";
+ ["today","search","prep"].forEach(function(id){document.getElementById(id).classList.toggle("on",id===h)});
+ document.querySelectorAll("nav a").forEach(function(a){a.classList.toggle("on",a.dataset.t===h)});
+ window.scrollTo(0,0);
+}
+function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function loadFeed(){
+ var f=document.getElementById("feed");
+ fetch("jobs.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+  var jobs=(d.jobs||[]).slice(0,60);
+  if(!jobs.length){f.innerHTML='<div class="empty"><b>Nothing new yet.</b> Fresh roles show up here after the morning check.</div>';return}
+  f.innerHTML='<p class="sub">Updated '+esc(d.updated)+'</p>'+jobs.map(function(j){return '<a class="job" href="'+esc(j.url)+'" target="_blank" rel="noopener noreferrer"><b>'+esc(j.title)+'</b><span>'+esc([j.company,j.location,j.source,j.posted].filter(Boolean).join(", "))+'</span><em>'+esc(j.category)+'</em></a>'}).join("");
+ }).catch(function(){f.innerHTML='<div class="empty">Could not load the job list. Try again shortly.</div>'});
+}
+loadFeed();
+renderSearch();renderPrep();route();
+window.addEventListener("hashchange",route);
+</script>
+</body>
+</html>

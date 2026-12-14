@@ -1,0 +1,71 @@
+{
+  "keywords": [
+    "wood science",
+    "biocomposites",
+    "forest products",
+    "wood technology",
+    "biomaterials",
+    "postdoctoral forestry",
+    "wood anatomy"
+  ],
+  "countries": [
+    "in",
+    "gb",
+    "de",
+    "nl",
+    "au",
+    "ca",
+    "us",
+    "sg"
+  ],
+  "max_days_old": 3,
+  "jsearch_per_run": 5,
+  "jsearch_queries": [
+    "wood science research jobs in India",
+    "biocomposites research scientist",
+    "forest products R&D jobs",
+    "wood technology jobs India",
+    "postdoctoral researcher wood science",
+    "forestry research associate India",
+    "biomaterials scientist entry level",
+    "sustainable materials research scientist fresher"
+  ],
+  "jooble_locations": [
+    "India",
+    "Remote"
+  ],
+  "relevant_words": [
+    "wood",
+    "timber",
+    "biocomposite",
+    "bio-composite",
+    "biomaterial",
+    "bio-based",
+    "forest",
+    "cellulose",
+    "lignin",
+    "pulp",
+    "composite",
+    "postdoc",
+    "research scientist",
+    "research associate",
+    "materials scientist",
+    "sustainable material"
+  ],
+  "exclude_title_words": [
+    "senior",
+    "principal",
+    "director",
+    "head of",
+    "chair of",
+    "associate professor",
+    "full professor",
+    "vice president"
+  ],
+  "company_boards": [],
+  "career_pages": [],
+  "rss_feeds": [],
+  "watch_pages": [],
+  "send_empty": false,
+  "email_max": 40
+}
